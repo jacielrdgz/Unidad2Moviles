@@ -39,7 +39,9 @@ class _BuscarScreenState extends State<BuscarScreen> {
   void _alEscribir(String texto) {
     _temporizador?.cancel();
     if (texto.trim().length < _minLetras) {
-      setState(() => _futuro = null);
+      setState(() {
+        _futuro = null;
+      });
       return;
     }
     _temporizador = Timer(_espera, _buscar);
@@ -62,13 +64,18 @@ class _BuscarScreenState extends State<BuscarScreen> {
         }
       },
     );
-    setState(() => _futuro = futuro);
+    // Cuerpo con llaves: una flecha devolvería el Future y setState lo rechaza.
+    setState(() {
+      _futuro = futuro;
+    });
   }
 
   void _limpiar() {
     _temporizador?.cancel();
     _texto.clear();
-    setState(() => _futuro = null);
+    setState(() {
+      _futuro = null;
+    });
   }
 
   @override

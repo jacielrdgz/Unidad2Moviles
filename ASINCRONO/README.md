@@ -52,6 +52,7 @@ lib/
 │   └── grafica_pronostico.dart
 └── utils/formato.dart         # Días y horas en español
 test/clima_service_test.dart   # Parsing y cada tipo de error con MockClient
+test/buscar_screen_test.dart   # Widget test: escribir, ver sugerencias y elegir ciudad
 ```
 
 APIs usadas:
@@ -83,17 +84,25 @@ Requisitos:
 git clone https://github.com/jacielrdgz/Unidad2Moviles.git
 cd Unidad2Moviles/ASINCRONO
 flutter pub get
-flutter run -d chrome --dart-define=OWM_API_KEY=TU_API_KEY
 ```
 
-La API key **no** está en el código. Se pasa al ejecutar con `--dart-define`. Si no la pasas, la app muestra el diálogo "Problema con la API key".
+1. Copia `api_keys.example.json` como `api_keys.json` y pega tu key:
+   ```json
+   { "OWM_API_KEY": "tu_api_key" }
+   ```
+   `api_keys.json` está en `.gitignore`: la key nunca se sube al repo.
+2. Ejecuta la app de una de estas dos formas:
+   - **VS Code:** abre la carpeta `ASINCRONO` y presiona **F5**. La configuración "Clima Asíncrono (Chrome)" de `.vscode/launch.json` ya lee `api_keys.json`.
+   - **Terminal:** `flutter run -d chrome --dart-define-from-file=api_keys.json`
+
+   Con la key directa también funciona: `flutter run -d chrome --dart-define=OWM_API_KEY=tu_key`.
 
 Chrome pedirá permiso de ubicación. Si lo niegas, la app avisa y muestra Ciudad de México.
 
 ### Si aparece "Problema con la API key (error 401)"
 
-- **La app se abrió sin la key.** Pasa al ejecutarla con F5 o con el botón ▶ de VS Code, que no envían `--dart-define`. Ciérrala y ejecútala desde la terminal con el comando de arriba.
-- **Copiaste `TU_API_KEY` tal cual.** Cámbialo por tu key real.
+- **La app se lanzó sin la key.** Pasa con F5 si VS Code tiene abierta otra carpeta que no es `ASINCRONO`, o con `flutter run` sin el `--dart-define-from-file`. También pasa si no existe `api_keys.json`.
+- **El archivo tiene el texto de ejemplo.** Cambia `PEGA_AQUI_TU_API_KEY` por tu key real.
 - **La key es nueva.** Espera hasta 2 horas a que OpenWeatherMap la active.
 
 Para comprobar la key fuera de la app, abre en el navegador:
@@ -113,7 +122,7 @@ flutter analyze
 |---|---|
 | Sin internet | DevTools (F12) > Network > "Offline" y luego Reintentar. |
 | Timeout | DevTools > Network > throttling "Slow 3G" muy lento, o desconectar a mitad de una petición. |
-| 401 API key | Ejecutar sin `--dart-define` o con una key inválida. |
+| 401 API key | Ejecutar con `flutter run -d chrome` (sin la key) o con una key inválida. |
 | Ciudad sin resultados | Buscar un texto sin sentido, por ejemplo `zzzzqq`. |
 | Ubicación denegada | Bloquear la ubicación en el candado de la barra de Chrome y recargar. |
 
