@@ -94,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
           d.actual,
           d.pronostico,
           lugar: '${ciudad.nombre}, ${ciudad.pais}',
+          consultado: d.consultado,
         );
       }),
     );
@@ -181,7 +182,9 @@ class _ContenidoClima extends StatelessWidget {
               style: texto.headlineMedium,
             ),
             Text(
-              'Actualizado ${diaCorto(a.fecha)} ${hora(a.fecha)} (hora local)',
+              'Medición ${diaCorto(a.fecha)} ${hora(a.fecha)}  ·  consultado '
+              '${hora(aHoraLocal(datos.consultado, a.zonaSegundos))} '
+              '(hora de la ciudad)',
               textAlign: TextAlign.center,
               style: texto.bodyMedium?.copyWith(color: Colors.white70),
             ),

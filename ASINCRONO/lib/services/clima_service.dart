@@ -18,7 +18,12 @@ class DatosClima {
   /// Nombre a mostrar cuando el usuario eligió una ciudad en la búsqueda.
   final String? lugar;
 
-  const DatosClima(this.actual, this.pronostico, {this.lugar});
+  /// Momento en que la app recibió los datos. Puede ser más reciente que
+  /// la medición (`actual.fecha`): OpenWeatherMap la renueva cada ~10 min.
+  final DateTime consultado;
+
+  DatosClima(this.actual, this.pronostico, {this.lugar, DateTime? consultado})
+    : consultado = consultado ?? DateTime.now();
 }
 
 /// Cliente de la API REST de OpenWeatherMap.

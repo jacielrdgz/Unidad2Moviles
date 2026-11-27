@@ -16,6 +16,7 @@ class ClimaActual {
   final DateTime fecha; // hora local de la ciudad
   final DateTime amanecer;
   final DateTime atardecer;
+  final int zonaSegundos; // desfase de la ciudad respecto a UTC
 
   const ClimaActual({
     required this.ciudad,
@@ -33,6 +34,7 @@ class ClimaActual {
     required this.fecha,
     required this.amanecer,
     required this.atardecer,
+    required this.zonaSegundos,
   });
 
   /// El icono de OpenWeatherMap termina en "n" cuando es de noche.
@@ -61,9 +63,14 @@ class ClimaActual {
       fecha: horaLocal(json['dt'] as num, zona),
       amanecer: horaLocal(sys['sunrise'] as num, zona),
       atardecer: horaLocal(sys['sunset'] as num, zona),
+      zonaSegundos: zona,
     );
   }
 }
+
+/// Convierte un instante cualquiera a la hora local de la ciudad.
+DateTime aHoraLocal(DateTime instante, int zonaSegundos) =>
+    instante.toUtc().add(Duration(seconds: zonaSegundos));
 
 /// Convierte un timestamp Unix (segundos) a la hora local de la ciudad.
 /// Se guarda como UTC desplazado para que no influya la zona del navegador.

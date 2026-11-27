@@ -77,6 +77,12 @@ void main() {
       expect(c.esDeNoche, isTrue);
       // 1700000000 UTC = 22:13 del 14-nov; con -6 h son las 16:13.
       expect(c.fecha.hour, 16);
+      expect(c.zonaSegundos, -21600);
+      // La hora de consulta se muestra en la zona de la ciudad.
+      expect(
+        aHoraLocal(DateTime.utc(2023, 11, 14, 22, 30), c.zonaSegundos).hour,
+        16,
+      );
     });
   });
 
