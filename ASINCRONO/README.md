@@ -5,7 +5,7 @@ Actividad 2, Unidad 3: consumo asíncrono de APIs REST en Flutter.
 La app consulta la API pública de **OpenWeatherMap** con el paquete `http` y `async/await`. Muestra:
 
 - El clima actual de tu ubicación, que pide al navegador.
-- La búsqueda de cualquier ciudad.
+- La búsqueda de ciudades: mientras escribes aparece una lista desplegable con las coincidencias ("Monte" muestra Monterrey, Montevideo...).
 - Una gráfica de temperatura de los próximos 5 días.
 
 El fondo cambia de color según el clima: despejado, nubes, lluvia, tormenta, nieve, niebla o noche.
@@ -44,7 +44,7 @@ lib/
 │   └── api_exceptions.dart    # Errores con mensaje para el usuario
 ├── screens/
 │   ├── home_screen.dart       # Clima actual, próximas horas y gráfica
-│   └── buscar_screen.dart     # Búsqueda de ciudades (Geocoding API)
+│   └── buscar_screen.dart     # Búsqueda al escribir con lista desplegable
 ├── widgets/
 │   ├── fondo_clima.dart       # Degradado animado según el clima
 │   ├── cargando.dart          # Indicador de carga
@@ -54,13 +54,22 @@ lib/
 test/clima_service_test.dart   # Parsing y cada tipo de error con MockClient
 ```
 
-Endpoints usados (todos del plan gratuito):
+APIs usadas:
+
+OpenWeatherMap (plan gratuito, requiere API key):
 
 - `GET /data/2.5/weather`: clima actual.
 - `GET /data/2.5/forecast`: pronóstico de 5 días cada 3 horas.
-- `GET /geo/1.0/direct`: búsqueda de ciudades.
 
-Todas las peticiones envían `units=metric` y `lang=es`.
+Estas peticiones envían `units=metric` y `lang=es`.
+
+Open-Meteo Geocoding (pública, sin API key):
+
+- `GET https://geocoding-api.open-meteo.com/v1/search?name=...`: sugerencias de ciudades por texto parcial.
+
+Se usa en lugar del geocoding de OpenWeatherMap porque ese solo encuentra nombres exactos y no sirve para autocompletar. La búsqueda espera 400 ms después de la última tecla, para no hacer una petición por cada letra. Si llega tarde la respuesta de una búsqueda anterior, se descarta.
+
+Scroll en web: se habilitó arrastrar con mouse y trackpad (`scrollBehavior` en `main.dart`). La lista de próximas horas muestra su barra de desplazamiento horizontal.
 
 ## Cómo ejecutarlo
 
