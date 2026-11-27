@@ -23,11 +23,10 @@ class DatosClima {
 /// convierten cualquier fallo de red o HTTP en una [ApiException].
 class ClimaService {
   final http.Client _client;
-  final String _apiKey;
+  final String apiKey;
 
-  ClimaService({http.Client? client, String apiKey = Config.apiKey})
-    : _client = client ?? http.Client(),
-      _apiKey = apiKey;
+  ClimaService({http.Client? client, this.apiKey = Config.apiKey})
+    : _client = client ?? http.Client();
 
   /// Pide clima actual y pronóstico en paralelo.
   Future<DatosClima> obtenerClima(double lat, double lon) async {
@@ -50,12 +49,12 @@ class ClimaService {
     Map<String, String> params,
     T Function(String) parser,
   ) async {
-    if (_apiKey.isEmpty) throw const ApiKeyInvalidaException();
+    if (apiKey.isEmpty) throw const ApiKeyInvalidaException();
 
     final uri = Uri.parse('${Config.baseUrl}$ruta').replace(
       queryParameters: {
         ...params,
-        'appid': _apiKey,
+        'appid': apiKey,
         'units': 'metric',
         'lang': 'es',
       },

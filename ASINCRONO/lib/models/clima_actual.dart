@@ -11,7 +11,8 @@ class ClimaActual {
   final double viento; // m/s
   final String descripcion;
   final String icono; // código de OpenWeatherMap, p. ej. "01d"
-  final int condicionId; // grupo de clima: 2xx tormenta, 5xx lluvia, 800 despejado...
+  // Grupo de clima: 2xx tormenta, 5xx lluvia, 800 despejado...
+  final int condicionId;
   final DateTime fecha; // hora local de la ciudad
   final DateTime amanecer;
   final DateTime atardecer;

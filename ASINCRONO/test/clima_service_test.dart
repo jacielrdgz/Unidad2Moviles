@@ -94,8 +94,11 @@ void main() {
 
     test('buscarCiudades parsea la lista', () async {
       final s = _servicio(
-        (_) async => http.Response(jsonEncode(_geo), 200,
-            headers: {'content-type': 'application/json; charset=utf-8'}),
+        (_) async => http.Response(
+          jsonEncode(_geo),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        ),
       );
       final ciudades = await s.buscarCiudades('Monterrey');
       expect(ciudades.single.region, 'Nuevo León, MX');
@@ -124,7 +127,9 @@ void main() {
         final s = _servicio(caso.$1);
         await expectLater(
           s.buscarCiudades('x'),
-          throwsA(isA<ApiException>().having((e) => e.runtimeType, 'tipo', caso.$2)),
+          throwsA(
+            isA<ApiException>().having((e) => e.runtimeType, 'tipo', caso.$2),
+          ),
         );
       });
     });

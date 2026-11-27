@@ -15,7 +15,7 @@ class Ciudad {
   });
 
   /// Texto secundario: "Jalisco, MX".
-  String get region => [if (estado != null) estado!, pais].join(', ');
+  String get region => [?estado, pais].join(', ');
 
   factory Ciudad.fromJson(Map<String, dynamic> json) {
     final nombresLocales = json['local_names'] as Map<String, dynamic>?;

@@ -29,7 +29,9 @@ class UbicacionService {
         ),
       );
     } on TimeoutException {
-      throw const UbicacionException('No se pudo obtener la ubicación a tiempo.');
+      throw const UbicacionException(
+        'No se pudo obtener la ubicación a tiempo.',
+      );
     }
   }
 }
