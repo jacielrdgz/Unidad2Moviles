@@ -81,6 +81,16 @@ La API key **no** está en el código. Se pasa al ejecutar con `--dart-define`. 
 
 Chrome pedirá permiso de ubicación. Si lo niegas, la app avisa y muestra Ciudad de México.
 
+### Si aparece "Problema con la API key (error 401)"
+
+- **La app se abrió sin la key.** Pasa al ejecutarla con F5 o con el botón ▶ de VS Code, que no envían `--dart-define`. Ciérrala y ejecútala desde la terminal con el comando de arriba.
+- **Copiaste `TU_API_KEY` tal cual.** Cámbialo por tu key real.
+- **La key es nueva.** Espera hasta 2 horas a que OpenWeatherMap la active.
+
+Para comprobar la key fuera de la app, abre en el navegador:
+`https://api.openweathermap.org/data/2.5/weather?q=London&appid=TU_API_KEY`
+Si responde con datos, la key funciona y el problema es cómo se lanzó la app.
+
 Para correr las pruebas:
 
 ```bash
