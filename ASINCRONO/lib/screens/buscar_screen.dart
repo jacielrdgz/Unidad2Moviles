@@ -32,7 +32,10 @@ class _BuscarScreenState extends State<BuscarScreen> {
     if (consulta.isEmpty) return;
     final futuro = widget.servicio.buscarCiudades(consulta);
     futuro.then(
-      (_) {},
+      // Quita el aviso de un error anterior si ahora sí respondió.
+      (_) {
+        if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      },
       onError: (Object error) {
         if (mounted) mostrarError(context, error, onReintentar: _buscar);
       },

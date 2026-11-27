@@ -152,59 +152,65 @@ class _ContenidoClima extends StatelessWidget {
     final a = datos.actual;
     final texto = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
-        Text(
-          '${a.ciudad}, ${a.pais}',
-          textAlign: TextAlign.center,
-          style: texto.headlineMedium,
-        ),
-        Text(
-          'Actualizado ${diaCorto(a.fecha)} ${hora(a.fecha)} (hora local)',
-          textAlign: TextAlign.center,
-          style: texto.bodyMedium?.copyWith(color: Colors.white70),
-        ),
-        const SizedBox(height: 16),
-        Icon(iconoClima(a.condicionId, noche: a.esDeNoche), size: 96),
-        Text(
-          '${a.temperatura.round()}°C',
-          textAlign: TextAlign.center,
-          style: texto.displayLarge?.copyWith(fontWeight: FontWeight.w300),
-        ),
-        Text(
-          capitalizar(a.descripcion),
-          textAlign: TextAlign.center,
-          style: texto.titleLarge,
-        ),
-        Text(
-          'Máx ${a.maxima.round()}°  ·  Mín ${a.minima.round()}°  ·  '
-          'Sensación ${a.sensacion.round()}°',
-          textAlign: TextAlign.center,
-          style: texto.bodyLarge?.copyWith(color: Colors.white70),
-        ),
-        const SizedBox(height: 24),
-        _Detalles(clima: a),
-        const SizedBox(height: 16),
-        _ProximasHoras(puntos: datos.pronostico.puntos.take(8).toList()),
-        const SizedBox(height: 16),
-        TarjetaVidrio(
-          padding: const EdgeInsets.fromLTRB(8, 16, 20, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 12, bottom: 12),
-                child: Text(
-                  'Temperatura · próximos 5 días',
-                  style: texto.titleMedium,
-                ),
+    // Ancho máximo para que en Chrome no se estire en pantallas grandes.
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            Text(
+              '${a.ciudad}, ${a.pais}',
+              textAlign: TextAlign.center,
+              style: texto.headlineMedium,
+            ),
+            Text(
+              'Actualizado ${diaCorto(a.fecha)} ${hora(a.fecha)} (hora local)',
+              textAlign: TextAlign.center,
+              style: texto.bodyMedium?.copyWith(color: Colors.white70),
+            ),
+            const SizedBox(height: 16),
+            Icon(iconoClima(a.condicionId, noche: a.esDeNoche), size: 96),
+            Text(
+              '${a.temperatura.round()}°C',
+              textAlign: TextAlign.center,
+              style: texto.displayLarge?.copyWith(fontWeight: FontWeight.w300),
+            ),
+            Text(
+              capitalizar(a.descripcion),
+              textAlign: TextAlign.center,
+              style: texto.titleLarge,
+            ),
+            Text(
+              'Máx ${a.maxima.round()}°  ·  Mín ${a.minima.round()}°  ·  '
+              'Sensación ${a.sensacion.round()}°',
+              textAlign: TextAlign.center,
+              style: texto.bodyLarge?.copyWith(color: Colors.white70),
+            ),
+            const SizedBox(height: 24),
+            _Detalles(clima: a),
+            const SizedBox(height: 16),
+            _ProximasHoras(puntos: datos.pronostico.puntos.take(8).toList()),
+            const SizedBox(height: 16),
+            TarjetaVidrio(
+              padding: const EdgeInsets.fromLTRB(8, 16, 20, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12, bottom: 12),
+                    child: Text(
+                      'Temperatura · próximos 5 días',
+                      style: texto.titleMedium,
+                    ),
+                  ),
+                  GraficaPronostico(puntos: datos.pronostico.puntos),
+                ],
               ),
-              GraficaPronostico(puntos: datos.pronostico.puntos),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

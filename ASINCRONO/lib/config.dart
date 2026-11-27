@@ -5,7 +5,10 @@
 class Config {
   static const apiKey = String.fromEnvironment('OWM_API_KEY');
 
-  static const baseUrl = 'https://api.openweathermap.org';
+  static const baseUrl = String.fromEnvironment(
+    'OWM_BASE_URL',
+    defaultValue: 'https://api.openweathermap.org',
+  );
 
   /// Tiempo máximo de espera por petición antes de lanzar TimeoutException.
   static const timeout = Duration(seconds: 10);
