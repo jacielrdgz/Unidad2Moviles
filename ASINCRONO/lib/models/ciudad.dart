@@ -1,4 +1,4 @@
-/// Resultado de la búsqueda de ciudades (endpoint `/geo/1.0/direct`).
+/// Resultado de la búsqueda de ciudades (Open-Meteo Geocoding API).
 class Ciudad {
   final String nombre;
   final String? estado;
@@ -14,18 +14,16 @@ class Ciudad {
     required this.lon,
   });
 
-  /// Texto secundario: "Jalisco, MX".
+  /// Texto secundario: "Jalisco, México".
   String get region => [?estado, pais].join(', ');
 
   factory Ciudad.fromJson(Map<String, dynamic> json) {
-    final nombresLocales = json['local_names'] as Map<String, dynamic>?;
     return Ciudad(
-      // Prefiere el nombre en español si la API lo trae.
-      nombre: nombresLocales?['es'] as String? ?? json['name'] as String,
-      estado: json['state'] as String?,
-      pais: json['country'] as String? ?? '',
-      lat: (json['lat'] as num).toDouble(),
-      lon: (json['lon'] as num).toDouble(),
+      nombre: json['name'] as String,
+      estado: json['admin1'] as String?,
+      pais: json['country'] as String? ?? json['country_code'] as String? ?? '',
+      lat: (json['latitude'] as num).toDouble(),
+      lon: (json['longitude'] as num).toDouble(),
     );
   }
 }

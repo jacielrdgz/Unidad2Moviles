@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../config.dart';
@@ -83,11 +85,18 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => BuscarScreen(servicio: _clima)),
     );
-    if (ciudad != null) {
-      setState(
-        () => _cargar(() => _clima.obtenerClima(ciudad.lat, ciudad.lon)),
-      );
-    }
+    if (ciudad == null) return;
+    setState(
+      () => _cargar(() async {
+        final d = await _clima.obtenerClima(ciudad.lat, ciudad.lon);
+        // Muestra el nombre elegido, no el de la estación más cercana.
+        return DatosClima(
+          d.actual,
+          d.pronostico,
+          lugar: '${ciudad.nombre}, ${ciudad.pais}',
+        );
+      }),
+    );
   }
 
   @override
@@ -152,15 +161,22 @@ class _ContenidoClima extends StatelessWidget {
     final a = datos.actual;
     final texto = Theme.of(context).textTheme;
 
-    // Ancho máximo para que en Chrome no se estire en pantallas grandes.
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
+    // El ListView ocupa todo el ancho (la rueda del mouse funciona en
+    // cualquier parte) y el contenido se centra a máximo 720 px.
+    return LayoutBuilder(
+      builder: (context, caja) => Scrollbar(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          physics:
+              const AlwaysScrollableScrollPhysics(), // para RefreshIndicator
+          padding: EdgeInsets.fromLTRB(
+            max(20, (caja.maxWidth - 720) / 2),
+            8,
+            max(20, (caja.maxWidth - 720) / 2),
+            32,
+          ),
           children: [
             Text(
-              '${a.ciudad}, ${a.pais}',
+              datos.lugar ?? '${a.ciudad}, ${a.pais}',
               textAlign: TextAlign.center,
               style: texto.headlineMedium,
             ),
@@ -235,7 +251,7 @@ class _Detalles extends StatelessWidget {
       children: [
         for (final (icono, etiqueta, valor) in items)
           SizedBox(
-            width: 104,
+            width: 96, // 3 por fila en un celular de 375 px
             child: TarjetaVidrio(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               child: Column(
@@ -256,43 +272,63 @@ class _Detalles extends StatelessWidget {
   }
 }
 
-class _ProximasHoras extends StatelessWidget {
+class _ProximasHoras extends StatefulWidget {
   final List<PuntoPronostico> puntos;
   const _ProximasHoras({required this.puntos});
 
   @override
+  State<_ProximasHoras> createState() => _ProximasHorasState();
+}
+
+class _ProximasHorasState extends State<_ProximasHoras> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final puntos = widget.puntos;
     return TarjetaVidrio(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: SizedBox(
-        height: 110,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          itemCount: puntos.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 20),
-          itemBuilder: (context, i) {
-            final p = puntos[i];
-            final noche = p.fecha.hour < 6 || p.fecha.hour >= 19;
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  hora(p.fecha),
-                  style: const TextStyle(color: Colors.white70),
-                ),
-                Icon(iconoClima(p.condicionId, noche: noche)),
-                Text(
-                  '${p.temperatura.round()}°',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '💧${(p.probLluvia * 100).round()}%',
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
-                ),
-              ],
-            );
-          },
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      // Barra visible para que se note que la lista se desliza de lado.
+      child: Scrollbar(
+        controller: _scroll,
+        thumbVisibility: true,
+        child: SizedBox(
+          height: 122,
+          child: ListView.separated(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            itemCount: puntos.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 20),
+            itemBuilder: (context, i) {
+              final p = puntos[i];
+              final noche = p.fecha.hour < 6 || p.fecha.hour >= 19;
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    hora(p.fecha),
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  Icon(iconoClima(p.condicionId, noche: noche)),
+                  Text(
+                    '${p.temperatura.round()}°',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '💧${(p.probLluvia * 100).round()}%',
+                    style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

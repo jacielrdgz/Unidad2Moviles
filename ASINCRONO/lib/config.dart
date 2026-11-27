@@ -10,6 +10,12 @@ class Config {
     defaultValue: 'https://api.openweathermap.org',
   );
 
+  /// Búsqueda de ciudades por texto parcial (Open-Meteo, sin API key).
+  static const geocodingUrl = String.fromEnvironment(
+    'GEOCODING_URL',
+    defaultValue: 'https://geocoding-api.open-meteo.com/v1/search',
+  );
+
   /// Tiempo máximo de espera por petición antes de lanzar TimeoutException.
   static const timeout = Duration(seconds: 10);
 

@@ -49,16 +49,19 @@ const _forecast = {
   'city': {'timezone': -21600},
 };
 
-const _geo = [
-  {
-    'name': 'Monterrey',
-    'local_names': {'es': 'Monterrey'},
-    'lat': 25.68,
-    'lon': -100.31,
-    'country': 'MX',
-    'state': 'Nuevo León',
-  },
-];
+// Open-Meteo Geocoding: "results" desaparece cuando no hay coincidencias.
+const _geo = {
+  'results': [
+    {
+      'name': 'Monterrey',
+      'latitude': 25.68435,
+      'longitude': -100.31721,
+      'country_code': 'MX',
+      'country': 'México',
+      'admin1': 'Estado de Nuevo León',
+    },
+  ],
+};
 
 ClimaService _servicio(MockClientHandler handler) =>
     ClimaService(client: MockClient(handler), apiKey: 'test');
@@ -101,7 +104,15 @@ void main() {
         ),
       );
       final ciudades = await s.buscarCiudades('Monterrey');
-      expect(ciudades.single.region, 'Nuevo León, MX');
+      expect(ciudades.single.region, 'Estado de Nuevo León, México');
+      expect(ciudades.single.lat, 25.68435);
+    });
+
+    test('buscarCiudades sin coincidencias devuelve lista vacía', () async {
+      final s = _servicio(
+        (_) async => http.Response('{"generationtime_ms":0.05}', 200),
+      );
+      expect(await s.buscarCiudades('zzzzqq'), isEmpty);
     });
 
     final casos = <String, (MockClientHandler, Type)>{
@@ -117,7 +128,7 @@ void main() {
         TiempoAgotadoException,
       ),
       'JSON roto': (
-        (_) async => http.Response('{"x":1}', 200),
+        (_) async => http.Response('no es json', 200),
         RespuestaInvalidaException,
       ),
     };
@@ -140,7 +151,7 @@ void main() {
         apiKey: '',
       );
       await expectLater(
-        s.buscarCiudades('x'),
+        s.obtenerClima(0, 0),
         throwsA(isA<ApiKeyInvalidaException>()),
       );
     });

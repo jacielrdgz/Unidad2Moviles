@@ -14,7 +14,11 @@ import 'api_exceptions.dart';
 class DatosClima {
   final ClimaActual actual;
   final Pronostico pronostico;
-  const DatosClima(this.actual, this.pronostico);
+
+  /// Nombre a mostrar cuando el usuario eligió una ciudad en la búsqueda.
+  final String? lugar;
+
+  const DatosClima(this.actual, this.pronostico, {this.lugar});
 }
 
 /// Cliente de la API REST de OpenWeatherMap.
@@ -30,36 +34,39 @@ class ClimaService {
 
   /// Pide clima actual y pronóstico en paralelo.
   Future<DatosClima> obtenerClima(double lat, double lon) async {
+    if (apiKey.isEmpty) throw const ApiKeyInvalidaException();
     final params = {'lat': '$lat', 'lon': '$lon'};
     // Future.wait relanza el primer error tal cual (una ApiException).
     final r = await Future.wait<Object>([
-      _get('/data/2.5/weather', params, _parseClimaActual),
-      _get('/data/2.5/forecast', params, _parsePronostico),
+      _get(_owm('/data/2.5/weather', params), _parseClimaActual),
+      _get(_owm('/data/2.5/forecast', params), _parsePronostico),
     ]);
     return DatosClima(r[0] as ClimaActual, r[1] as Pronostico);
   }
 
-  Future<List<Ciudad>> buscarCiudades(String nombre) =>
-      _get('/geo/1.0/direct', {'q': nombre, 'limit': '5'}, _parseCiudades);
+  /// Busca ciudades por texto parcial ("Monte" -> Monterrey, Montevideo...)
+  /// con la API pública de geocoding de Open-Meteo (no requiere key). La de
+  /// OpenWeatherMap solo encuentra nombres exactos y no sirve para sugerir.
+  Future<List<Ciudad>> buscarCiudades(String nombre) => _get(
+    Uri.parse(Config.geocodingUrl).replace(
+      queryParameters: {'name': nombre, 'count': '8', 'language': 'es'},
+    ),
+    _parseCiudades,
+  );
+
+  Uri _owm(String ruta, Map<String, String> params) =>
+      Uri.parse('${Config.baseUrl}$ruta').replace(
+        queryParameters: {
+          ...params,
+          'appid': apiKey,
+          'units': 'metric',
+          'lang': 'es',
+        },
+      );
 
   /// Hace el GET, valida el código HTTP y parsea el JSON en segundo plano
   /// con [compute] (en móvil corre en otro isolate; en web, en el mismo hilo).
-  Future<T> _get<T>(
-    String ruta,
-    Map<String, String> params,
-    T Function(String) parser,
-  ) async {
-    if (apiKey.isEmpty) throw const ApiKeyInvalidaException();
-
-    final uri = Uri.parse('${Config.baseUrl}$ruta').replace(
-      queryParameters: {
-        ...params,
-        'appid': apiKey,
-        'units': 'metric',
-        'lang': 'es',
-      },
-    );
-
+  Future<T> _get<T>(Uri uri, T Function(String) parser) async {
     final http.Response respuesta;
     try {
       respuesta = await _client.get(uri).timeout(Config.timeout);
@@ -97,6 +104,8 @@ ClimaActual _parseClimaActual(String body) =>
 Pronostico _parsePronostico(String body) =>
     Pronostico.fromJson(jsonDecode(body) as Map<String, dynamic>);
 
-List<Ciudad> _parseCiudades(String body) => (jsonDecode(body) as List)
-    .map((e) => Ciudad.fromJson(e as Map<String, dynamic>))
-    .toList();
+// Sin coincidencias, Open-Meteo responde sin la clave "results".
+List<Ciudad> _parseCiudades(String body) =>
+    ((jsonDecode(body) as Map<String, dynamic>)['results'] as List? ?? const [])
+        .map((e) => Ciudad.fromJson(e as Map<String, dynamic>))
+        .toList();

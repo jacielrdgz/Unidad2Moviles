@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
@@ -12,6 +14,11 @@ class ClimaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Clima Asíncrono',
       debugShowCheckedModeBanner: false,
+      // En web Flutter solo arrastra con el dedo; esto habilita arrastrar
+      // con mouse y trackpad (listas horizontales, deslizar para recargar).
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+      ),
       theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
       home: const HomeScreen(),
     );
