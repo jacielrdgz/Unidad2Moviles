@@ -1,0 +1,68 @@
+ACTIVIDAD 3 - VISUALIZACIÓN DE DATOS EN TIEMPO REAL (DASHBOARD)
+Smart-Environment IoT · Estación climática ESP32 (Proyecto Integrador)
+===========================================================================
+
+Repositorio: https://github.com/jacielrdgz/Unidad2Moviles
+Carpeta del proyecto: DASHBOARD
+
+Qué hace:
+Dashboard interactivo en Flutter que convierte la telemetría de la estación
+climática en gráficas que se actualizan solas cada 2 segundos:
+- 3 gauges animados: temperatura, humedad y calidad del aire (MQ-2).
+- LineChart (fl_chart) de temperatura y humedad con doble eje (°C y %),
+  línea punteada del umbral de 30 °C, leyenda interactiva (tocar un chip
+  oculta/muestra la serie) y tooltip con el valor exacto.
+- BarChart de calidad del aire con colores por nivel (buena / regular / mala).
+- Chips de estado (En línea, señal Wi-Fi, hora de la última lectura,
+  LED/Buzzer) y aviso rojo "High Temperature Alarm" al pasar de 30 °C.
+- Botón "Simular incendio": sube la temperatura y el humo para demostrar
+  la alarma. "Normalizar" regresa a valores normales.
+
+De dónde salen los datos:
+Un "ESP32 virtual" (lib/simulador.dart) genera una lectura cada 2 segundos con
+la misma estructura JSON que el firmware del ESP32 manda a la tabla
+"telemetria" de Supabase (temperature, humidity, air_quality, rssi,
+local_alarm_status, created_at). Las lecturas se convierten con el mismo modelo
+Telemetria del proyecto INTEGRADOR y llegan a la pantalla por un Stream que
+escucha un StreamBuilder. No necesita internet ni el ESP32 conectado.
+
+Cómo cumple la rúbrica:
+- Calidad del dashboard (40%): gráficas de línea, barras y gauges con
+  leyendas, ejes configurados, tooltips y filtros interactivos (Material 3).
+- Flujo en tiempo real (40%): Stream (generador async*) + StreamBuilder; se
+  actualiza solo, sin recargar. Las gráficas animan la transición (400 ms) y
+  los gauges usan TweenAnimationBuilder, por eso no hay parpadeos.
+- Integración con el proyecto (20%): mismo modelo, campos y umbral de 30 °C
+  que la estación climática ESP32 + Supabase del proyecto integrador.
+
+Requisitos:
+- Flutter SDK instalado (comprobar con: flutter doctor)
+- Visual Studio Code con la extensión de Flutter
+- Google Chrome, Windows, un emulador Android o un celular Android
+
+Pasos para abrirlo y ejecutarlo:
+
+1. Descargar el proyecto:
+   git clone https://github.com/jacielrdgz/Unidad2Moviles.git
+   (o en GitHub: botón "Code" > "Download ZIP" y descomprimir)
+
+2. En VS Code: File > Open Folder... > Unidad2Moviles/DASHBOARD.
+   Abrir una terminal y ejecutar:
+   flutter pub get
+   flutter run -d chrome
+   Con emulador o celular Android conectado: flutter run
+   En Windows: flutter run -d windows
+
+3. Prueba de la alarma: presionar "Simular incendio" (arriba a la derecha).
+   En unos segundos la temperatura pasa de 30 °C, aparece el aviso rojo,
+   el chip cambia a "LED/Buzzer ON" y las barras de aire se ponen rojas.
+
+4. Prueba automática (opcional):
+   flutter test
+
+Dónde está cada cosa:
+   lib/main.dart                    Arranque de la app (tema Material 3)
+   lib/dashboard.dart               Dashboard: gauges, LineChart, BarChart, StreamBuilder
+   lib/simulador.dart               ESP32 virtual (Stream de lecturas cada 2 s)
+   lib/modelos.dart                 Modelo Telemetria y umbral (igual que INTEGRADOR)
+   test/widget_test.dart            Prueba del simulador (ventana, rangos, alarma)
