@@ -6,8 +6,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "deviceId": "chrome",
-      "args": ["--dart-define-from-file=api_keys.json"]
+      "deviceId": "chrome"
     }
   ]
 }

@@ -50,5 +50,5 @@ app.*.map.json
 # Configuración local de Claude Code
 .claude/
 
-# API key local (copiar de api_keys.example.json)
-api_keys.json
+# API key local (copiar de secrets/api_keys.example.json)
+secrets/api_keys.json

@@ -34,8 +34,9 @@ class ClimaService {
   final http.Client _client;
   final String apiKey;
 
-  ClimaService({http.Client? client, this.apiKey = Config.apiKey})
-    : _client = client ?? http.Client();
+  ClimaService({http.Client? client, String? apiKey})
+    : _client = client ?? http.Client(),
+      apiKey = apiKey ?? Config.apiKey;
 
   /// Pide clima actual y pronóstico en paralelo.
   Future<DatosClima> obtenerClima(double lat, double lon) async {

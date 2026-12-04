@@ -2,9 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'config.dart';
 import 'screens/home_screen.dart';
 
-void main() => runApp(const ClimaApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Config.cargarApiKey();
+  runApp(const ClimaApp());
+}
 
 class ClimaApp extends StatelessWidget {
   const ClimaApp({super.key});

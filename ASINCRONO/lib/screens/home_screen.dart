@@ -163,72 +163,70 @@ class _ContenidoClima extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
 
     // El ListView ocupa todo el ancho (la rueda del mouse funciona en
-    // cualquier parte) y el contenido se centra a máximo 720 px.
+    // cualquier parte) y el contenido se centra a máximo 720 px. En web la
+    // barra de scroll la pone Flutter solo; un Scrollbar extra falla en debug.
     return LayoutBuilder(
-      builder: (context, caja) => Scrollbar(
-        child: ListView(
-          physics:
-              const AlwaysScrollableScrollPhysics(), // para RefreshIndicator
-          padding: EdgeInsets.fromLTRB(
-            max(20, (caja.maxWidth - 720) / 2),
-            8,
-            max(20, (caja.maxWidth - 720) / 2),
-            32,
-          ),
-          children: [
-            Text(
-              datos.lugar ?? '${a.ciudad}, ${a.pais}',
-              textAlign: TextAlign.center,
-              style: texto.headlineMedium,
-            ),
-            Text(
-              'Medición ${diaCorto(a.fecha)} ${hora(a.fecha)}  ·  consultado '
-              '${hora(aHoraLocal(datos.consultado, a.zonaSegundos))} '
-              '(hora de la ciudad)',
-              textAlign: TextAlign.center,
-              style: texto.bodyMedium?.copyWith(color: Colors.white70),
-            ),
-            const SizedBox(height: 16),
-            Icon(iconoClima(a.condicionId, noche: a.esDeNoche), size: 96),
-            Text(
-              '${a.temperatura.round()}°C',
-              textAlign: TextAlign.center,
-              style: texto.displayLarge?.copyWith(fontWeight: FontWeight.w300),
-            ),
-            Text(
-              capitalizar(a.descripcion),
-              textAlign: TextAlign.center,
-              style: texto.titleLarge,
-            ),
-            Text(
-              'Máx ${a.maxima.round()}°  ·  Mín ${a.minima.round()}°  ·  '
-              'Sensación ${a.sensacion.round()}°',
-              textAlign: TextAlign.center,
-              style: texto.bodyLarge?.copyWith(color: Colors.white70),
-            ),
-            const SizedBox(height: 24),
-            _Detalles(clima: a),
-            const SizedBox(height: 16),
-            _ProximasHoras(puntos: datos.pronostico.puntos.take(8).toList()),
-            const SizedBox(height: 16),
-            TarjetaVidrio(
-              padding: const EdgeInsets.fromLTRB(8, 16, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 12, bottom: 12),
-                    child: Text(
-                      'Temperatura · próximos 5 días',
-                      style: texto.titleMedium,
-                    ),
-                  ),
-                  GraficaPronostico(puntos: datos.pronostico.puntos),
-                ],
-              ),
-            ),
-          ],
+      builder: (context, caja) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(), // para RefreshIndicator
+        padding: EdgeInsets.fromLTRB(
+          max(20, (caja.maxWidth - 720) / 2),
+          8,
+          max(20, (caja.maxWidth - 720) / 2),
+          32,
         ),
+        children: [
+          Text(
+            datos.lugar ?? '${a.ciudad}, ${a.pais}',
+            textAlign: TextAlign.center,
+            style: texto.headlineMedium,
+          ),
+          Text(
+            'Medición ${diaCorto(a.fecha)} ${hora(a.fecha)}  ·  consultado '
+            '${hora(aHoraLocal(datos.consultado, a.zonaSegundos))} '
+            '(hora de la ciudad)',
+            textAlign: TextAlign.center,
+            style: texto.bodyMedium?.copyWith(color: Colors.white70),
+          ),
+          const SizedBox(height: 16),
+          Icon(iconoClima(a.condicionId, noche: a.esDeNoche), size: 96),
+          Text(
+            '${a.temperatura.round()}°C',
+            textAlign: TextAlign.center,
+            style: texto.displayLarge?.copyWith(fontWeight: FontWeight.w300),
+          ),
+          Text(
+            capitalizar(a.descripcion),
+            textAlign: TextAlign.center,
+            style: texto.titleLarge,
+          ),
+          Text(
+            'Máx ${a.maxima.round()}°  ·  Mín ${a.minima.round()}°  ·  '
+            'Sensación ${a.sensacion.round()}°',
+            textAlign: TextAlign.center,
+            style: texto.bodyLarge?.copyWith(color: Colors.white70),
+          ),
+          const SizedBox(height: 24),
+          _Detalles(clima: a),
+          const SizedBox(height: 16),
+          _ProximasHoras(puntos: datos.pronostico.puntos.take(8).toList()),
+          const SizedBox(height: 16),
+          TarjetaVidrio(
+            padding: const EdgeInsets.fromLTRB(8, 16, 20, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, bottom: 12),
+                  child: Text(
+                    'Temperatura · próximos 5 días',
+                    style: texto.titleMedium,
+                  ),
+                ),
+                GraficaPronostico(puntos: datos.pronostico.puntos),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

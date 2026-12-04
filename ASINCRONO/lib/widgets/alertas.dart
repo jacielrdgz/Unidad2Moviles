@@ -29,8 +29,9 @@ void mostrarError(
         icon: const Icon(Icons.key_off),
         title: const Text('Problema con la API key'),
         content: Text(
-          '${error.mensaje}\n\nEjecuta la app con:\n'
-          'flutter run -d chrome --dart-define=OWM_API_KEY=tu_key',
+          '${error.mensaje}\n\n'
+          'Copia secrets/api_keys.example.json como secrets/api_keys.json, '
+          'pega tu key y vuelve a ejecutar la app.',
         ),
         actions: [
           TextButton(

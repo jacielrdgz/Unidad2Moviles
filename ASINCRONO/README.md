@@ -33,7 +33,7 @@ El fondo cambia de color según el clima: despejado, nubes, lluvia, tormenta, ni
 ```
 lib/
 ├── main.dart                  # MaterialApp
-├── config.dart                # API key (por --dart-define), URL, timeout, ciudad por defecto
+├── config.dart                # API key (secrets/api_keys.json o --dart-define), URL, timeout
 ├── models/                    # Clases Dart con fromJson
 │   ├── clima_actual.dart
 │   ├── pronostico.dart
@@ -86,23 +86,24 @@ cd Unidad2Moviles/ASINCRONO
 flutter pub get
 ```
 
-1. Copia `api_keys.example.json` como `api_keys.json` y pega tu key:
+1. Copia `secrets/api_keys.example.json` como `secrets/api_keys.json` y pega tu key:
    ```json
    { "OWM_API_KEY": "tu_api_key" }
    ```
-   `api_keys.json` está en `.gitignore`: la key nunca se sube al repo.
-2. Ejecuta la app de una de estas dos formas:
-   - **VS Code:** abre la carpeta `ASINCRONO` y presiona **F5**. La configuración "Clima Asíncrono (Chrome)" de `.vscode/launch.json` ya lee `api_keys.json`.
-   - **Terminal:** `flutter run -d chrome --dart-define-from-file=api_keys.json`
-
-   Con la key directa también funciona: `flutter run -d chrome --dart-define=OWM_API_KEY=tu_key`.
+   `secrets/api_keys.json` está en `.gitignore`: la key nunca se sube al repo. La app lee este archivo al arrancar.
+2. Ejecuta la app como quieras: **F5** en VS Code o, desde la terminal:
+   ```bash
+   flutter run -d chrome
+   ```
+   No hace falta pasar opciones. Si prefieres no usar el archivo, `--dart-define=OWM_API_KEY=tu_key` también funciona y tiene prioridad sobre él.
 
 Chrome pedirá permiso de ubicación. Si lo niegas, la app avisa y muestra Ciudad de México.
 
 ### Si aparece "Problema con la API key (error 401)"
 
-- **La app se lanzó sin la key.** Pasa con F5 si VS Code tiene abierta otra carpeta que no es `ASINCRONO`, o con `flutter run` sin el `--dart-define-from-file`. También pasa si no existe `api_keys.json`.
+- **No existe `secrets/api_keys.json`.** Cópialo de `secrets/api_keys.example.json`.
 - **El archivo tiene el texto de ejemplo.** Cambia `PEGA_AQUI_TU_API_KEY` por tu key real.
+- **Cambiaste el archivo con la app abierta.** Deténla y vuelve a ejecutarla: la key solo se lee al arrancar.
 - **La key es nueva.** Espera hasta 2 horas a que OpenWeatherMap la active.
 
 Para comprobar la key fuera de la app, abre en el navegador:
@@ -122,7 +123,7 @@ flutter analyze
 |---|---|
 | Sin internet | DevTools (F12) > Network > "Offline" y luego Reintentar. |
 | Timeout | DevTools > Network > throttling "Slow 3G" muy lento, o desconectar a mitad de una petición. |
-| 401 API key | Ejecutar con `flutter run -d chrome` (sin la key) o con una key inválida. |
+| 401 API key | Cambiar la key de `secrets/api_keys.json` por una inválida y volver a ejecutar. |
 | Ciudad sin resultados | Buscar un texto sin sentido, por ejemplo `zzzzqq`. |
 | Ubicación denegada | Bloquear la ubicación en el candado de la barra de Chrome y recargar. |
 
