@@ -1,0 +1,74 @@
+ACTIVIDAD 4 U2 - PERSISTENCIA OFFLINE-FIRST (Sensor IoT + SQLite + Supabase)
+===========================================================================
+
+Repositorio: https://github.com/jacielrdgz/Unidad2Moviles
+Carpeta de la práctica: PERSISTENCIA
+
+Qué hace la app:
+Simula un sensor IoT que genera lecturas de temperatura y humedad (alerta si
+pasa de 35 °C). Cada lectura se guarda primero en SQLite (offline-first) y se
+sincroniza automáticamente con la nube (Supabase) cuando hay conexión, sin
+duplicar registros. Los conflictos de edición se resuelven con Last-Write-Wins
+según la marca de tiempo updated_at. Incluye un botón de Modo Avión simulado.
+
+Requisitos:
+- Flutter SDK instalado (comprobar con: flutter doctor)
+- Visual Studio Code con la extensión de Flutter
+- Google Chrome (en Windows se ejecuta como app web)
+- Conexión a internet para la sincronización con Supabase
+
+Pasos para abrirla y ejecutarla:
+
+1. Descargar el proyecto:
+   git clone https://github.com/jacielrdgz/Unidad2Moviles.git
+   (o en GitHub: botón "Code" > "Download ZIP" y descomprimir)
+
+2. En Visual Studio Code: File > Open Folder... y seleccionar
+   Unidad2Moviles/PERSISTENCIA
+
+3. Si VS Code pregunta si confías en los autores, seleccionar "Yes, I trust the authors".
+
+4. Abrir una terminal en VS Code (Terminal > New Terminal) y ejecutar:
+   flutter pub get
+
+5. Base de datos en la nube (solo la primera vez, si la tabla no existe):
+   En Supabase > SQL Editor pegar el contenido de supabase.sql y presionar Run.
+   La URL y la publishable key están en lib/config.dart.
+
+6. Ejecutar la app (en la terminal, dentro de la carpeta PERSISTENCIA):
+   flutter run -d web-server --release --web-port 8080
+
+   Esperar el mensaje "lib\main.dart is being served at http://localhost:8080"
+   (tarda alrededor de 1 minuto) y abrir http://localhost:8080 en Chrome.
+   Usar siempre el puerto 8080: la base SQLite del navegador está ligada a esa
+   dirección y con otro puerto aparece vacía.
+   Si dice que el puerto está ocupado, cerrar la otra ejecución o usar otro puerto.
+
+   Otras opciones:
+   flutter run              (con un celular Android conectado o un emulador)
+   flutter run -d windows   (compila, pero Smart App Control de Windows puede
+                             bloquear el .exe porque no está firmado)
+
+Prueba de la actividad (Modo Avión):
+   1. Presionar el botón del avión (arriba a la derecha). El indicador cambia a
+      "Modo avión". También sirve el Modo avión real de Windows o apagar el WiFi.
+   2. Presionar "x5" para generar 5 lecturas. Aparecen con la nube gris
+      (pendientes) y "Pendientes de subir: 5".
+   3. Recargar la página (F5): las lecturas siguen ahí porque están en SQLite.
+   4. Desactivar el modo avión: sin presionar nada más se sincronizan y la nube
+      se pone verde. En Supabase > Table Editor > lecturas aparecen sin duplicados.
+
+   Para editar una lectura (demo de Last-Write-Wins) tocarla en la lista y
+   cambiar su estado o nota. Más detalle en DEMO.md.
+
+Dónde está cada cosa:
+   lib/main.dart           Pantalla principal y botones
+   lib/local_db.dart       Base local SQLite (lecturas.db)
+   lib/sync_service.dart   Sincronización automática y modo avión simulado
+   lib/lectura.dart        Modelo de la lectura
+   lib/config.dart         Credenciales de Supabase
+   supabase.sql            Tabla, trigger Last-Write-Wins y permisos en Supabase
+   DEMO.md                 Guía de la demostración y sustentación
+
+Prueba automática (opcional):
+   flutter test

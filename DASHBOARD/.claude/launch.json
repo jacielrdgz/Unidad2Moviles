@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dashboard-web", "runtimeExecutable": "flutter", "runtimeArgs": ["run", "-d", "web-server", "--release", "--web-port", "8095"], "port": 8095 }
+  ]
+}

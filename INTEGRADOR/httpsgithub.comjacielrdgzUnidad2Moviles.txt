@@ -1,0 +1,82 @@
+PROYECTO INTEGRADOR - ESTACIÓN CLIMÁTICA ESP32 + SUPABASE + FLUTTER
+(Práctica 2.3 "Procesamiento en la nube (Rule Engine) y disparo de alertas",
+con Supabase y una app Flutter propia)
+===========================================================================
+
+Repositorio: https://github.com/jacielrdgz/Unidad2Moviles
+Carpeta del proyecto: INTEGRADOR
+
+Qué hace:
+Un ESP32 mide temperatura y humedad (DHT11, GPIO 4) y calidad de aire (MQ-2,
+GPIO 34). Si la temperatura pasa de 30 °C enciende un LED (GPIO 19) y un buzzer
+(GPIO 18) sin depender de la red (alarma local). Cada 2 s envía la lectura por
+HTTPS a Supabase. En la nube, un trigger de Postgres (motor de reglas,
+equivalente al Script Filter + Create Alarm de ThingsBoard) crea la alarma
+"High Temperature Alarm" cuando temperature > 30. La app Flutter (Android y
+navegador) muestra el dashboard en tiempo real (temperatura, humedad, calidad
+de aire, señal Wi-Fi, Online/Offline) y la lista de alarmas con los botones
+Reconocer y Borrar, más un aviso rojo cuando llega una alarma nueva.
+
+Requisitos:
+- Flutter SDK instalado (comprobar con: flutter doctor)
+- Visual Studio Code con la extensión de Flutter
+- Google Chrome (para la versión web) o un celular Android
+- Arduino IDE 2.x con el paquete "esp32" de Espressif 3.x y las librerías
+  "DHT sensor library" (Adafruit) y "ArduinoJson" 7.x
+- Conexión a internet (Wi-Fi de 2.4 GHz para el ESP32)
+
+Pasos para abrirlo y ejecutarlo:
+
+1. Descargar el proyecto:
+   git clone https://github.com/jacielrdgz/Unidad2Moviles.git
+   (o en GitHub: botón "Code" > "Download ZIP" y descomprimir)
+
+2. Base de datos en la nube (solo la primera vez):
+   En Supabase > SQL Editor pegar el contenido de INTEGRADOR/supabase.sql y
+   presionar Run. Opcional: correr supabase_test.sql para probar la regla.
+   La URL y la publishable key están en INTEGRADOR/lib/config.dart.
+
+3. Firmware del ESP32:
+   - Abrir INTEGRADOR/esp32/estacion_climatica/estacion_climatica.ino en Arduino IDE.
+   - Copiar secrets.example.h como secrets.h (misma carpeta) y llenar el Wi-Fi,
+     la URL y la publishable key de Supabase.
+   - Placa: ESP32 Dev Module. Subir.
+   - En el Monitor Serie (115200) debe aparecer: [HTTP] POST Status Code: 201 (OK)
+
+4. App Flutter: en VS Code, File > Open Folder... > Unidad2Moviles/INTEGRADOR.
+   Abrir una terminal y ejecutar:
+   flutter pub get
+   flutter run -d web-server --web-port 8080
+   y abrir http://localhost:8080 en Chrome.
+   Con un celular Android conectado: flutter run
+
+Conexiones del circuito:
+   DHT11:  + -> 3V3 | OUT -> GPIO 4 | - -> GND
+   MQ-2:   VCC -> VIN (5V) | GND -> GND | AO -> divisor 10k + 10k, punto medio a GPIO 34
+   LED:    ánodo (+) -> resistencia 220 ohm -> GPIO 19 | cátodo (-) -> GND
+   Buzzer: (+) -> GPIO 18 | (-) -> GND
+   Todos los GND unidos a una tierra común.
+
+Prueba de la alarma:
+   - Real: calentar el DHT11 arriba de 30 °C (secadora). Se enciende el LED, suena
+     el buzzer y en la app aparece la alarma.
+   - Solo nube (sin calentar el sensor), en Supabase > SQL Editor:
+     insert into telemetria (temperature, humidity, air_quality, local_alarm_status, rssi)
+     values (35, 40, 1800, true, -60);
+     La app muestra la tarjeta en rojo, el aviso "High Temperature Alarm" y la
+     alarma en la pestaña Alarmas. (El buzzer no suena: es la alarma local del ESP32.)
+
+Dónde está cada cosa:
+   supabase.sql                     Tablas, motor de reglas (trigger) y permisos
+   supabase_test.sql                Prueba de la regla de alarmas
+   esp32/estacion_climatica/        Firmware del ESP32
+   lib/main.dart                    Pantalla principal y avisos
+   lib/dashboard.dart               Dashboard en tiempo real
+   lib/alarmas.dart                 Lista de alarmas (Reconocer / Borrar)
+   lib/repo.dart                    Conexión con Supabase (Realtime)
+   lib/modelos.dart                 Modelos y reglas (umbral, Online)
+   lib/config.dart                  Credenciales de Supabase (publishable key)
+   DEMO.md                          Guía de la demostración
+
+Prueba automática (opcional):
+   flutter test
