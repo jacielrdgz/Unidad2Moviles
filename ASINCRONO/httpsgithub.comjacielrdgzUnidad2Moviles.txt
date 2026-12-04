@@ -1,0 +1,56 @@
+ACTIVIDAD 2 - PRÁCTICAS DE LABORATORIO: CONSUMO ASÍNCRONO DE APIs/CLOUD
+(Unidad 3 - Subtemas 3.1 Servicios web como fuente de datos y 3.2 Visualización de datos)
+===========================================================================
+
+Repositorio: https://github.com/jacielrdgz/Unidad2Moviles
+Carpeta del proyecto: ASINCRONO
+
+Qué hace:
+App Flutter "Clima Asíncrono" que consume la API REST pública de OpenWeatherMap
+con el paquete http y async/await. Muestra el clima actual de la ubicación del
+navegador (o Ciudad de México si se niega el permiso), permite buscar ciudades
+con una lista desplegable de sugerencias mientras se escribe (Open-Meteo), y
+grafica la temperatura de los próximos 5 días con fl_chart. El fondo
+cambia de color según el clima.
+
+Cómo cumple los requisitos:
+- Peticiones asíncronas: http + async/await, clima y pronóstico en paralelo
+  (Future.wait) y parsing del JSON en segundo plano con compute().
+- Modelo Dart: clases ClimaActual, Pronostico y Ciudad con fromJson.
+- Renderizado reactivo: FutureBuilder con estados de carga
+  (CircularProgressIndicator animado), éxito y error.
+- Manejo de excepciones: sin internet, timeout (10 s), error 401, 404, 500 y
+  JSON inválido. Se avisa con SnackBar (con botón Reintentar) o diálogo.
+- Pruebas: 12 tests (flutter test): parsing, cada tipo de error y la
+  búsqueda con sugerencias.
+
+Requisitos:
+- Flutter SDK instalado (comprobar con: flutter doctor)
+- Google Chrome
+- API key gratuita de OpenWeatherMap (https://home.openweathermap.org/api_keys)
+
+Pasos para abrirlo y ejecutarlo:
+
+1. Descargar el proyecto:
+   git clone https://github.com/jacielrdgz/Unidad2Moviles.git
+   (o en GitHub: botón "Code" > "Download ZIP" y descomprimir)
+
+2. En VS Code: File > Open Folder... > Unidad2Moviles/ASINCRONO.
+   Abrir una terminal y ejecutar:
+   flutter pub get
+   Copiar secrets/api_keys.example.json como secrets/api_keys.json y pegar
+   la API key:
+   { "OWM_API_KEY": "tu_api_key" }
+
+   Ejecutar con F5 o desde la terminal (sin opciones extra):
+   flutter run -d chrome
+
+3. Chrome pide permiso de ubicación. Si se niega, la app muestra Ciudad de México.
+
+Prueba de errores en la demo:
+- Sin internet: F12 > Network > Offline y presionar Reintentar.
+- Error 401: poner una key inválida en secrets/api_keys.json y volver a ejecutar.
+- Ciudad sin resultados: buscar "zzzzqq".
+- Ubicación denegada: bloquear la ubicación en el candado de Chrome y recargar.
+
+Más detalle (arquitectura, capturas): ASINCRONO/README.md
